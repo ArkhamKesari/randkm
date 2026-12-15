@@ -1,44 +1,44 @@
 SELECT DISTINCT
-    NVL(TRIM(sm.snow_role), ur.display_name)
-        AS "Member Role",
-
-    '' AS "Order",
-
-    NVL(TRIM(sm.snow_role), ur.display_name)
-        AS "Responsibility",
-
-    pu.email AS "Territory Membership"
-
-FROM dataload.pro_user pu
-
-INNER JOIN dataload.user_user_role_mapping urm
-    ON urm.pro_user_oid = pu.oid
-
-INNER JOIN dataload.user_role ur
-    ON urm.user_role_oid = ur.oid
-
-LEFT JOIN SNOW_Role_Mapping sm
-    ON TRIM(sm.prisma_role) = TRIM(ur.display_name)
-
-WHERE pu.userid IS NOT NULL
-AND pu.status = 'Active'
-AND ur.status = 'Active'
-
+    owner,
+    table_name
+FROM all_tab_columns
+WHERE owner = 'DATALOAD'
 AND (
-    TRIM(sm.snow_role) IS NULL
-    OR TRIM(sm.snow_role) NOT IN (
-        'Out of Scope',
-        'Not mapped in the shared work package'
-    )
+       UPPER(table_name) LIKE '%TERRITORY%'
+    OR UPPER(table_name) LIKE '%TERRITOR%'
+    OR UPPER(table_name) LIKE '%SALES_UNIT%'
+    OR UPPER(table_name) LIKE '%CUSTOMER_GROUP%'
+    OR UPPER(table_name) LIKE '%MEMBERSHIP%'
+    OR UPPER(table_name) LIKE '%USER_ASSIGN%'
 )
+ORDER BY table_name;
 
-AND TRIM(ur.display_name) NOT IN (
-    'SL_PRICING_RULE_MGMT',
-    'SL_QUOTE_DESK_SUPER',
-    'PA_CORP_IT',
-    'MN_MODELN_SUPPORT',
-    'SL_ACCOUNT_ADMIN',
-    'OOTB',
-    '[Only in SNOW]',
-    'No specific role found in Prisma. Can access SOX reports and can sign-off margin exceptions'
-);
+
+
+
+
+
+
+
+
+
+SELECT
+    owner,
+    table_name,
+    column_name,
+    data_type
+FROM all_tab_columns
+WHERE owner = 'DATALOAD'
+AND (
+       UPPER(column_name) LIKE '%TERRITORY%'
+    OR UPPER(column_name) LIKE '%SALES_UNIT%'
+    OR UPPER(column_name) LIKE '%SALESUNIT%'
+    OR UPPER(column_name) LIKE '%CUSTOMER_GROUP%'
+    OR UPPER(column_name) LIKE '%CUSTOMERGROUP%'
+    OR UPPER(column_name) LIKE '%MEMBERSHIP%'
+    OR UPPER(column_name) LIKE '%CUST_GRP%'
+    OR UPPER(column_name) LIKE '%SALES_ORG%'
+)
+ORDER BY table_name, column_name;
+
+
