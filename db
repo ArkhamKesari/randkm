@@ -1,88 +1,10 @@
-INSERT INTO SNOW_Role_Mapping (
-    MEMBER_ROLE,
-    "ORDER",
-    RESPONSIBILITY,
-    TERRITORY_MEMBERSHIP
-)
-
-
-
-
-INSERT INTO SNOW_Role_Mapping (
-    MEMBER_ROLE,
-    "ORDER",
-    RESPONSIBILITY,
-    TERRITORY_MEMBERSHIP
-)
-SELECT DISTINCT
-    sm.snow_role AS "Member Role",
-    '' AS "Order",
-    sm.snow_role AS "Responsibility",
-    pu.email AS "Territory Membership"
-FROM dataload.pro_user pu,
-     dataload.user_user_role_mapping urm,
-     dataload.user_role ur,
-     SNOW_Role_Mapping sm
-WHERE pu.userid IS NOT NULL
-AND pu.status = 'Active'
-AND ur.status = 'Active'
-AND urm.pro_user_oid = pu.oid
-AND sm.prisma_role = ur.display_name
-AND TRIM(sm.snow_role) NOT IN (
-    'Out of Scope',
-    'Not mapped in the shared work package'
-)
--- Retain your complete original PRISMA_ROLE
--- NOT IN condition here.
-AND urm.user_role_oid = ur.oid;
-
-
-
-
-
-SELECT
-    MEMBER_ROLE AS "Member Role",
-    "ORDER" AS "Order",
-    RESPONSIBILITY AS "Responsibility",
-    TERRITORY_MEMBERSHIP AS "Territory Membership"
-FROM SNOW_Role_Mapping
-WHERE MEMBER_ROLE IS NOT NULL;
-
-
-
----- full ---
-
-
-INSERT INTO SNOW_Role_Mapping (
-    MEMBER_ROLE,
-    "ORDER",
-    RESPONSIBILITY,
-    TERRITORY_MEMBERSHIP
-)
-SELECT DISTINCT
-    sm.snow_role AS "Member Role",
-    '' AS "Order",
-    sm.snow_role AS "Responsibility",
-    pu.email AS "Territory Membership"
-FROM dataload.pro_user pu,
-     dataload.user_user_role_mapping urm,
-     dataload.user_role ur,
-     SNOW_Role_Mapping sm
-WHERE pu.userid IS NOT NULL
-AND pu.status = 'Active'
-AND ur.status = 'Active'
-AND urm.pro_user_oid = pu.oid
-AND sm.prisma_role = ur.display_name
-AND TRIM(sm.snow_role) NOT IN (
-    'Out of Scope',
-    'Not mapped in the shared work package'
-)
-AND TRIM(sm.prisma_role) NOT IN (
-    'SL_PRICING_RULE_MGMT',
-    'SL_QUOTE_DESK_SUPER',
-    'PA_CORP_IT',
-    'MN_MODELN_SUPPORT',
-    'SL_ACCOUNT_ADMIN',
-    'OOTB'
-)
-AND urm.user_role_oid = ur.oid;
+SELECT DISTINCT sm.snow_role "Member Role",'' "Order",  sm.snow_role "Responsibility", pu.email "Territory Membership"
+from dataload.pro_user pu,dataload.user_user_role_mapping urm, dataload.user_role ur, SNOW_Role_Mapping sm
+where pu.userid is not null 
+and pu.status='Active'
+and ur.status='Active'
+and urm.pro_user_oid=pu.oid
+and sm.prisma_role=ur.display_name
+and trim(sm.snow_role) not in ('Out of Scope','Not mapped in the shared work package')
+and trim(sm.prisma_role) not in ('SL_PRICING_RULE_MGMT','SL_QUOTE_DESK_SUPER','PA_CORP_IT','MN_MODELN_SUPPORT','SL_ACCOUNT_ADMIN','OOTB','[Only in SNOW]','No specific role found in Prisma. Can access SOX reports and can sign-off margin exceptions')
+and urm.user_role_oid=ur.oid
